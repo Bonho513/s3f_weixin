@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>項目說明書寫作助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for secondary-school competition teams
+   IDEA a judge's scorecard pinned beside the entry form: every line you write moves a meter
+   PICTURE the live five-criterion scorecard, large, in the sky band at the top
+   COLOUR sky #4fb3e8 band, white ground, ink #10223a, orange #ff7a1a for what still needs work
+   TYPE Outfit 600 for figures + Noto Sans TC
+   LAYOUT laptop: title left, scorecard right; form + to-fix list below; paper preview last. Phone: title, scorecard, form, list, preview */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--mute:light-dark(#4a5d72,#9fb3c8);--sky:light-dark(#4fb3e8,#15527a);--skyink:light-dark(#0b2238,#f2f8fd);--line:light-dark(#d3e0ea,#27425c);--soft:light-dark(#eef6fc,#122740);--acc:#ff7a1a;--good:light-dark(#0e8a5c,#4fd19a);--paper:light-dark(#ffffff,#0f1f33)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+.top .in{display:grid;gap:28px;align-items:center}
+h1{font:600 clamp(32px,5vw,48px)/1.05 "Outfit","Noto Sans TC",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.top p{margin:0 0 18px;max-width:34em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:13px;margin-top:10px}
+.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid transparent;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.st:focus-visible,input:focus-visible,textarea:focus-visible,.add:focus-visible,.x:focus-visible,.go:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--bg);color:var(--ink);border-radius:16px;padding:20px 22px}
+.total{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.total b{font:600 clamp(48px,7vw,64px)/1 "Outfit",sans-serif}
+.total span{font-size:14px;color:var(--mute)}
+.m{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.6em;gap:12px;align-items:center;padding:7px 0}
+.m .tr{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.m .fl{height:100%;border-radius:7px;background:var(--sky);transition:width .4s}
+.m .fl.lo{background:var(--acc)}
+.m .fl.ok{background:var(--good)}
+.m em{font:600 16px "Outfit",sans-serif;font-style:normal;text-align:right}
+.main{display:grid;gap:28px}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity}
+.st{flex:none;scroll-snap-align:start;font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.st[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.dot.ok{background:var(--good)}
+.form{border:1px solid var(--line);border-radius:16px;padding:22px}
+.fh{font-size:24px;margin:0}
+.crit{color:var(--mute);font-size:14px;margin:4px 0 18px}
+.f{display:block;margin-bottom:20px}
+.lb{display:block;font-weight:700;font-size:15px}
+.hn{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:6px}
+textarea{resize:vertical;line-height:1.6}
+.r{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) 44px;gap:8px;align-items:start}
+.r input{margin-top:6px}
+.r.hd span{font-size:13px;color:var(--mute);margin-top:6px}
+.x{font:inherit;font-size:20px;width:44px;height:44px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+.add{font:inherit;font-size:15px;min-height:44px;margin-top:8px;padding:6px 14px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.tip{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:15px}
+.tip p{margin:4px 0}
+.tip b{display:inline-block;font-size:13px;padding:1px 8px;border-radius:6px;margin-right:8px;color:#fff}
+.tip .g{background:var(--good)}
+.tip .b{background:var(--acc)}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.side h2{font-size:20px;margin:0 0 10px}
+.iss{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
+.iss li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tag{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--soft);white-space:nowrap}
+.go{font:inherit;font-size:14px;min-height:44px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.allok{color:var(--good);font-weight:700}
+.exp{display:grid;gap:10px}
+.exp .btn{width:100%;text-align:left}
+.msg{min-height:1.6em;font-size:14px;color:var(--mute);margin-top:8px}
+.ai{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;font-size:15px;max-height:420px;overflow:auto}
+[hidden]{display:none!important}
+.prev{background:var(--soft)}
+.prev h2.ph{font-size:20px;margin:0 0 14px}
+.paper{background:var(--paper);max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px);border-radius:6px;box-shadow:0 1px 3px rgba(16,34,58,.12)}
+.paper h1{font:700 26px/1.3 "Noto Sans TC",sans-serif;letter-spacing:0;margin:0 0 12px}
+.paper h2{font-size:20px;margin:28px 0 8px}
+.paper h3{font-size:16.5px;margin:18px 0 6px}
+.paper .lead{font-size:17px}
+.paper .miss{color:var(--acc);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 10px}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:var(--soft)}
+a{color:inherit}
+@media(min-width:900px){.top .in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.side{position:sticky;top:16px;align-self:start}}
+@media(max-width:600px){.r{grid-template-columns:minmax(0,1fr)}.r.hd{display:none}.r{padding-bottom:10px;border-bottom:1px dashed var(--line);margin-bottom:6px}.x{width:100%;height:36px}.form{padding:16px}table{font-size:13px}th,td{padding:6px 4px}}
+@media print{:root{color-scheme:light}body{background:#fff;color:#000}.top,.main,.prev .ph{display:none!important}.band.prev{background:#fff;padding:0}.paper{box-shadow:none;max-width:none;padding:0;background:#fff;color:#000}th{background:#eee}th,td{border-color:#999}a{color:#000}.paper .miss{color:#a04000}}
+@media(prefers-reduced-motion:reduce){.m .fl{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>項目說明書寫作助手</h1>
+      <p>跟住步驟填寫，右邊嘅記分表會按大賽五項評審標準即時檢查你嘅寫法。寫完可以直接列印成 PDF、下載 Word 檔，或複製全文。</p>
+      <div class="acts">
+        <button type="button" class="btn" id="clear">清空，開始寫我的作品</button>
+        <button type="button" class="btn ghost" id="example">重新載入示例</button>
+      </div>
+      <p class="note">打開時顯示的是示例作品（AI 導盲眼鏡）。不用上網、不用登入，所有內容只保存在你自己的瀏覽器。</p>
+    </div>
+    <section class="card" aria-label="評審記分表">
+      <div class="total"><b id="total">0</b><span>寫作完整度（自動檢查，不等於評審分數）</span></div>
+      <div id="meters"></div>
+    </section>
+  </div>
+</header>
+
+<main class="band">
+  <div class="in main">
+    <section>
+      <nav class="steps" id="steps" aria-label="步驟"></nav>
+      <div class="form" id="form"></div>
+    </section>
+    <aside class="side">
+      <h2>要改善的地方</h2>
+      <ul class="iss" id="issues"></ul>
+      <h2>完成後</h2>
+      <div class="exp">
+        <button type="button" class="btn" id="copy">複製全文（可貼到 Word／Google 文件）</button>
+        <button type="button" class="btn ghost" id="dlDoc" hidden>下載 Word 檔（.doc）</button>
+        <button type="button" class="btn ghost" id="dlMd" hidden>下載 Markdown 檔</button>
+        <button type="button" class="btn ghost" id="print" hidden>列印／另存為 PDF</button>
+        <button type="button" class="btn ghost" id="prompt">複製 AI 提示詞（可貼到任何 AI）</button>
+        <button type="button" class="btn ghost" id="polish" hidden>請 Claude 潤色全文</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="ai" id="aiOut" hidden></div>
+      <button type="button" class="btn ghost" id="aiCopy" hidden style="margin-top:10px">複製潤色結果</button>
+    </aside>
+  </div>
+</main>
+
+<section class="band prev" id="preview" aria-label="說明書預覽">
+  <div class="in">
+    <h2 class="ph">說明書預覽</h2>
+    <article class="paper" id="paper"></article>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=[
+ {id:'basic',name:'基本資料',crit:['完整性'],tip:{good:'「心伴」AI 導盲眼鏡——陪伴視障人士安心出行（名稱短、副題講用途）',bad:'智能眼鏡項目（看不出做什麼）'},fields:[
+  {id:'name',t:'text',l:'作品名稱',h:'短、好記，可加副題'},{id:'cat',t:'text',l:'參賽類別'},{id:'school',t:'text',l:'學校'},{id:'team',t:'text',l:'團隊成員（姓名、年級）'},{id:'teacher',t:'text',l:'指導老師'}]},
+ {id:'pos',name:'一句話定位',crit:['完整性'],tip:{good:'為「視障人士」解決「盲道中斷、手杖只探到腳下」',bad:'幫助有需要的人，令社會更美好（太空泛）'},fields:[
+  {id:'users',t:'text',l:'給誰用（目標用戶）'},{id:'problem',t:'area',l:'他們遇到什麼問題',h:'寫具體情境，不寫口號'},{id:'carrier',t:'text',l:'作品是什麼（載體）',h:'例如：小程式＋硬體、眼鏡、手環'},{id:'tech',t:'text',l:'用什麼技術'},{id:'value',t:'text',l:'做到什麼效果'}]},
+ {id:'bg',name:'背景說明',crit:['可行性','創新性'],tip:{good:'超過七成澳門中學生感到學業壓力（來源：澳門中學生精神健康調查 2025）',bad:'現在很多人都有壓力（沒有數字、沒有來源）'},fields:[
+  {id:'facts',t:'rows',l:'數據與事實（每項附來源）',h:'官方機構、政府報告、學術調查最可信',cols:['事實或數字','來源名稱','來源網址']},
+  {id:'gaps',t:'rows',l:'現有方案有什麼不足',cols:['現有方案','不足之處','我們的作品如何回應']},
+  {id:'idea',t:'area',l:'設計理念',h:'一句理念＋兩三個原則'}]},
+ {id:'func',name:'產品功能',crit:['完整性','先進性'],tip:{good:'用戶聽到「向左一點」｜背後：盲道分割模型＋方向計算',bad:'有導航功能（沒有說用戶體驗和技術）'},fields:[
+  {id:'features',t:'rows',l:'核心功能（至少 3 項）',cols:['功能','用戶看到或聽到什麼','背後的技術']},
+  {id:'scene',t:'lines',l:'使用場景',h:'每行一步，寫一個人使用作品的過程'}]},
+ {id:'tech',name:'技術與硬體',crit:['先進性','擴展性'],tip:{good:'模型分割出盲道 → 比較盲道中心與畫面中線 → 得出偏左或偏右',bad:'用 AI 識別（沒有說怎樣做）'},fields:[
+  {id:'flow',t:'lines',l:'系統流程',h:'每行一步，從輸入到輸出'},
+  {id:'hw',t:'rows',l:'硬體清單',cols:['模組','型號','作用']},
+  {id:'progress',t:'area',l:'已經完成了什麼',h:'有實測數字最好，例如準確率、延遲'}]},
+ {id:'innov',name:'創新與原創',crit:['創新性'],tip:{good:'盲道專用視覺導航：計算偏移和走向，直接講出怎樣走',bad:'我們的作品很創新（沒有說新在哪裡）'},fields:[
+  {id:'innov',t:'lines',l:'創新點',h:'每行一點：先寫名稱，再用一句說明'},
+  {id:'orig',t:'area',l:'原創聲明'},
+  {id:'oss',t:'rows',l:'用到的開源元件與授權',cols:['元件','用途','授權']}]},
+ {id:'feas',name:'可行性',crit:['可行性'],tip:{good:'網絡中斷 → 超時即語音提示「請暫停使用導航」',bad:'不會有問題（每個作品都有風險）'},fields:[
+  {id:'cost',t:'area',l:'成本',h:'寫出金額，以及怎樣控制成本'},
+  {id:'risks',t:'rows',l:'風險與對策（至少 3 項）',cols:['風險','對策']}]},
+ {id:'adv',name:'先進性',crit:['先進性'],tip:{good:'深度學習影像分割：逐像素找出盲道，比單看顏色更能應付不同光線',bad:'用了最先進的 AI（沒有說是哪種技術）'},fields:[
+  {id:'ai',t:'rows',l:'用到的人工智能技術',cols:['技術','在作品中的用途','先進之處']}]},
+ {id:'ext',name:'擴展性',crit:['擴展性'],tip:{good:'加 ToF 測距模組 → 斷網時仍能提醒近距離障礙物',bad:'將來可以加更多功能（沒有說加什麼硬體）'},fields:[
+  {id:'platform',t:'area',l:'基於什麼開源硬體平台、用什麼介面',h:'例如 ESP32、Arduino、micro:bit；I2C、SPI 等介面'},
+  {id:'exts',t:'rows',l:'擴展方向（至少 3 項）',cols:['擴展方向','新增硬體','帶來的新功能']}]},
+ {id:'plan',name:'計劃與測試',crit:['完整性','可行性'],tip:{good:'方向提示正確率｜在測試路段逐次記錄提示是否正確',bad:'效果很好（沒有測試方法）'},fields:[
+  {id:'phases',t:'lines',l:'實施階段',h:'每行一個階段，格式：名稱：做什麼'},
+  {id:'roles',t:'rows',l:'團隊分工',cols:['角色','成員','負責內容']},
+  {id:'metrics',t:'rows',l:'測試指標',cols:['指標','測試方法','結果或目標']}]},
+ {id:'safe',name:'安全與倫理',crit:['可行性'],tip:{good:'影像處理後即丟棄，不保存、不做人臉識別',bad:'我們會注意私隱（沒有具體做法）'},fields:[
+  {id:'safety',t:'lines',l:'安全、私隱與倫理措施',h:'每行一項'}]}
+];
+const EX={name:'「心伴」AI 導盲眼鏡',cat:'人工智能／軟硬體結合',school:'示例中學',team:'陳同學（中四）、李同學（中四）、黃同學（中五）',teacher:'何老師',
+users:'視障人士',problem:'澳門部分盲道中斷、不連貫或被物件阻擋，而白手杖只能探到腳下一步',carrier:'3D 打印的 AI 導盲眼鏡',tech:'ESP32-S3 鏡頭、雲端盲道識別模型和語音合成',value:'用語音告訴用戶「向左一點」「沿盲道直行」，陪伴他們安心出行',
+facts:[['全球至少 22 億人有近距離或遠距離視力障礙','世界衛生組織','https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment'],['審計署 2024 年報告指出澳門導盲磚建設不完整，部分欠缺接駁、鋪設不連貫','澳門立法會書面質詢（2025）','https://al.gov.mo/uploads/attachment/2025-11/bd44b0b946476834def665fc149ecf0d.pdf']],
+gaps:[['白手杖','只能探測腳下約一步，無法預知轉彎或中斷','鏡頭看得更遠，提前語音提示'],['手機導航 App','要手持手機，GPS 不足以對準盲道','眼鏡解放雙手，以視覺直接對準盲道'],['商業智能眼鏡','價格昂貴，少有針對盲道的功能','開源硬體，專注盲道導航']],
+idea:'「陪伴、不取代」：眼鏡是白手杖的助手。三個原則：聽得懂、靠得住、負擔得起。',
+features:[['盲道導航','「盲道在左前方，向左一點」','盲道分割模型＋方向計算'],['提示磚識別','「前方有提示磚，請停下」','區分條狀行進磚與點狀提示磚'],['障礙物提醒','「盲道上有障礙物」','物件偵測模型'],['語音問答','說「你好小程序，前面有甚麼？」得到描述','語音識別＋大語言模型＋語音合成']],
+scene:'陳先生戴上眼鏡、按下開關，聽到「心伴已連線」\n「盲道在右前方」——他向右移，聽到「沿盲道直行」\n「盲道上有障礙物」——他放慢腳步，用手杖繞過單車\n「前方有提示磚，請停下」——他在路口停下，等過路聲音',
+flow:'眼鏡每秒拍攝數幀低解像度圖片\n經 Wi-Fi 傳到阿里雲伺服器\n模型分割出盲道範圍，並標出行進磚或提示磚\n比較盲道中心與畫面中線，得出偏左、正中或偏右\n連續多幀結果一致才提示\n語音合成後回傳眼鏡喇叭播放',
+hw:[['主控＋鏡頭','ESP32-S3 鏡頭模組（OV2640）','拍攝、Wi-Fi、控制'],['揚聲器','MAX98357A I2S 功放＋小喇叭','語音提示'],['麥克風','INMP441','喚醒詞、語音提問'],['電源','鋰電池＋USB-C 充電板','可攜帶使用'],['鏡框','3D 打印（PLA）','團隊自行建模']],
+progress:'已完成：三維建模並打印眼鏡框；ESP32-S3 拍攝及經 Wi-Fi 傳送影像；在阿里雲伺服器部署盲道識別程式。下一步：在校內盲道實測準確率和延遲。',
+innov:'盲道專用視覺導航：計算盲道偏移和走向，直接講出「向左一點」這類可行動的指令\n補足手杖的遠視：提前發現轉彎、中斷和障礙，手杖負責腳下、眼鏡負責前方\n回應澳門本地問題：中斷提醒和障礙提醒正對應審計署指出的導盲磚問題\n輕眼鏡加雲端大腦：低成本硬體也能用上大型 AI 模型，模型可隨時升級',
+orig:'作品名稱、眼鏡框三維模型、硬體接線、韌體、伺服器程式及方向判斷邏輯，均由團隊自行設計及開發；本作品未曾在其他比賽發表或獲獎。',
+oss:[['ESP-IDF','眼鏡韌體','Apache-2.0'],['Ultralytics YOLO','盲道分割、障礙物偵測','AGPL-3.0']],
+cost:'眼鏡硬體估算約 MOP 190；雲端 GPU 伺服器按量付費、只在使用時開機，多副眼鏡可共用一台伺服器。',
+risks:[['網絡延遲或中斷','超時即語音提示「請暫停使用導航」'],['光線不足、雨天反光','訓練數據加入夜間及雨天圖片；信心不足時告知用戶'],['誤判導致走錯方向','多幀確認才提示；強調配合手杖使用'],['語音遮蓋環境聲音','提示語精簡；使用不堵耳的喇叭']],
+ai:[['深度學習影像分割','逐像素找出盲道範圍','比單純顏色判斷更能應付不同材質和光線'],['物件偵測','辨識盲道上的障礙物','即時辨識多類物件'],['大語言模型（DeepSeek）','以自然語言回答「前面有甚麼」','口語化、可自由提問'],['語音識別與合成','喚醒、提問、播報','全程免用眼、免用手']],
+platform:'眼鏡基於 ESP32 開源硬體生態，支援 Arduino 及 ESP-IDF；以 I2C、I2S、SPI、GPIO 等標準介面連接模組，鏡框可重新建模打印。',
+exts:[['離線安全底線','ToF 雷射測距模組','斷網時仍能提醒近距離障礙物'],['觸覺提示','振動馬達','嘈雜環境下以振動提示左右'],['緊急求助','GPS 模組＋求助鍵','一鍵把位置傳給家人']],
+phases:'需求與設計：了解視障人士需要、眼鏡三維建模\n原型開發：3D 打印、ESP32-S3 鏡頭與語音、雲端部署\n矇眼路測：校內陪同測試，記錄準確率與延遲\n試用與提交：陪同下邀請視障人士試用，拍片、完成說明書',
+roles:[['AI 與伺服器','陳同學','雲端部署、盲道模型'],['硬體與韌體','李同學','ESP32-S3 接線、韌體'],['三維設計與測試','黃同學','眼鏡建模、路測']],
+metrics:[['盲道識別準確度','用未參與訓練的澳門街道圖片測試','實測後填寫'],['方向提示正確率','在測試路段逐次記錄提示是否正確','實測後填寫'],['端到端延遲','從拍攝到播出語音的時間','實測後填寫']],
+safety:'輔助工具，必須配合白手杖使用\n網絡中斷、信心不足或低電量時立即語音告知\n影像處理後即丟棄，不保存、不做人臉識別\n矇眼測試全程有人陪同，不在馬路附近測試'};
+const FIELDS={};STEPS.forEach(st=>st.fields.forEach(f=>FIELDS[f.id]={...f,step:st.id}));
+const blank=()=>{const o={};for(const k in FIELDS){const f=FIELDS[k];o[k]=f.t==='rows'?[f.cols.map(()=>'')]:''}return o};
+const norm=o=>{const b=blank();for(const k in b){const f=FIELDS[k],v=o&&o[k];if(f.t==='rows'){if(Array.isArray(v)&&v.length)b[k]=v.map(r=>f.cols.map((_,i)=>String((r&&r[i])??'')))}else if(v!=null)b[k]=String(v)}return b};
+const KEY='specHelper.v1';
+let S=norm(EX),cur=0,tm=null,DL=null,SAMPLE=null,aiText='',armed=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,cur}))}catch(e){}};
+const v=k=>String(S[k]||'').trim();
+const lines=k=>v(k).split('\n').map(s=>s.trim()).filter(Boolean);
+const rowsAll=k=>(S[k]||[]).filter(r=>r.some(x=>String(x).trim()));
+const rowsFull=(k,need)=>rowsAll(k).filter(r=>need.every(i=>String(r[i]||'').trim()));
+const fieldText=k=>Array.isArray(S[k])?S[k].map(r=>r.join('\n')).join('\n'):String(S[k]||'');
+const whereHas=re=>{for(const st of STEPS)for(const f of st.fields)if(re.test(fieldText(f.id)))return st.id;return 'basic'};
+const VAGUE=['非常','十分','超級','極其','完美','革命性','顛覆','世界首創','全球首創','百分百','100%','最好的','我覺得'];
+function checks(){
+ const C=(crit,step,w,ok,msg)=>({crit,step,w,ok:!!ok,msg});
+ const facts=rowsAll('facts'),feats=rowsAll('features'),inn=lines('innov');
+ const all=Object.keys(S).map(fieldText).join('\n');
+ const r=[
+  C('完整性','basic',2,v('name'),'填寫作品名稱'),
+  C('完整性','basic',1,v('school')&&v('team')&&v('teacher'),'填齊學校、團隊成員和指導老師'),
+  C('完整性','pos',3,['users','problem','carrier','tech','value'].every(k=>v(k)),'把「一句話定位」五格填齊，摘要會自動生成'),
+  C('完整性','func',3,rowsFull('features',[0,1,2]).length>=3,'核心功能至少 3 項，每項三格都要填'),
+  C('完整性','func',2,lines('scene').length>=3,'使用場景至少寫 3 步'),
+  C('完整性','tech',2,rowsFull('hw',[0,2]).length>=3,'硬體清單至少 3 項，並寫明作用'),
+  C('完整性','plan',2,lines('phases').length>=3,'實施計劃至少分 3 個階段'),
+  C('完整性','plan',2,rowsFull('metrics',[0,1]).length>=3,'至少 3 個測試指標，並寫明測試方法'),
+  C('完整性',whereHas(/〔|〕|XXX|待定|TBD/),2,!/〔|〕|XXX|待定|TBD/.test(all),'還有「〔〕」「待定」等未填好的地方'),
+  C('創新性','innov',3,inn.length>=3,'至少寫 3 個創新點'),
+  C('創新性','innov',2,inn.length&&inn.every(s=>s.length>=14),'每個創新點都要具體說明新在哪裡（至少 14 字）'),
+  C('創新性','bg',2,rowsFull('gaps',[0,1,2]).length>=2,'至少比較 2 個現有方案，並寫出你的作品如何回應'),
+  C('創新性','bg',1,v('idea'),'寫下設計理念'),
+  C('創新性','innov',2,v('orig')&&rowsFull('oss',[0,2]).length>=1,'寫原創聲明，並列出用到的開源元件及授權'),
+  C('可行性','bg',3,facts.length>=2,'背景至少引用 2 項數據或事實'),
+  C('可行性','bg',2,facts.length&&facts.every(x=>String(x[1]).trim()),'每項數據都要寫來源'),
+  C('可行性','bg',1,facts.some(x=>/\d/.test(x[0])),'數據要有具體數字'),
+  C('可行性','tech',2,v('progress'),'寫出已經完成的部分，最好附實測數字'),
+  C('可行性','feas',1,/\d/.test(v('cost')),'成本要寫出金額'),
+  C('可行性','feas',3,rowsFull('risks',[0,1]).length>=3,'至少 3 個風險，每個都有對策'),
+  C('可行性','safe',2,lines('safety').length>=3,'安全、私隱與倫理措施至少 3 項'),
+  C('先進性','adv',3,rowsFull('ai',[0,1]).length>=3,'至少寫 3 項人工智能技術及其用途'),
+  C('先進性','adv',1,/AI|人工智能|模型|識別|學習|演算法|算法|偵測|大語言/i.test(rowsAll('ai').flat().join('')),'寫明用了哪種 AI 模型或演算法'),
+  C('先進性','func',2,feats.length&&feats.every(x=>String(x[2]).trim()),'每個功能都要寫「背後的技術」'),
+  C('先進性','tech',2,lines('flow').length>=4,'系統流程至少寫 4 步，從輸入到輸出'),
+  C('擴展性','ext',3,/ESP32|Arduino|micro:?bit|Raspberry|樹莓派|開源/i.test(v('platform')),'說明基於哪個開源硬體平台'),
+  C('擴展性','ext',3,rowsFull('exts',[0,1,2]).length>=3,'至少 3 個擴展方向，每個寫明新增硬體'),
+  C('擴展性','ext',1,/介面|接口|I2C|SPI|UART|I2S|GPIO|模組/i.test(v('platform')),'寫明用什麼介面連接擴展模組'),
+  C('擴展性','tech',1,rowsFull('hw',[0,1]).length>=3,'硬體清單要寫明型號')];
+ const vague=VAGUE.filter(w=>all.includes(w));
+ if(vague.length)r.push({crit:'寫法',step:whereHas(new RegExp(vague.map(w=>w.replace(/[.*+?^${}()|[\]\\%]/g,'\\$&')).join('|'))),w:0,ok:false,msg:'少用「'+vague.join('」「')+'」，改用數字或例子'});
+ const noUrl=t=>t.replace(/https?:\/\/\S+/g,'');
+ const isLong=t=>noUrl(t).split(/[。！？；\n]/).some(s=>s.trim().length>80);
+ const longS=noUrl(all).split(/[。！？；\n]/).filter(s=>s.trim().length>80).length;
+ const longStep=(STEPS.find(st=>st.fields.some(f=>isLong(fieldText(f.id))))||STEPS[0]).id;
+ if(longS)r.push({crit:'寫法',step:longStep,w:0,ok:false,msg:'有 '+longS+' 句超過 80 字，拆成短句會更易讀'});
+ return r}
+const CRITS=['完整性','創新性','可行性','先進性','擴展性'];
+function scores(res){const o={};CRITS.forEach(c=>{const a=res.filter(x=>x.crit===c),t=a.reduce((s,x)=>s+x.w,0),g=a.filter(x=>x.ok).reduce((s,x)=>s+x.w,0);o[c]=t?Math.round(100*g/t):0});return o}
+function renderScore(res){const sc=scores(res);$('#total').textContent=Math.round(CRITS.reduce((s,c)=>s+sc[c],0)/CRITS.length);
+ $('#meters').innerHTML=CRITS.map(c=>`<div class="m"><span>${c}</span><div class="tr"><div class="fl ${sc[c]>=100?'ok':sc[c]<50?'lo':''}" style="width:${sc[c]}%"></div></div><em>${sc[c]}</em></div>`).join('')}
+function renderIssues(res){const bad=res.filter(x=>!x.ok).sort((a,b)=>b.w-a.w);
+ $('#issues').innerHTML=bad.length?bad.slice(0,9).map(x=>`<li><span class="tag">${esc(x.crit)}</span><span>${esc(x.msg)}</span><button type="button" class="go" data-go="${esc(x.step)}">去修改</button></li>`).join('')+(bad.length>9?`<li><span></span><span>還有 ${bad.length-9} 項，先改上面的</span><span></span></li>`:''):'<li><span></span><span class="allok">五項都達標了。交之前請老師再讀一次。</span><span></span></li>'}
+function renderNav(res){$('#steps').innerHTML=STEPS.map((st,i)=>{const bad=res.some(x=>!x.ok&&x.w>0&&x.step===st.id);return `<button type="button" class="st" data-i="${i}"${i===cur?' aria-current="step"':''}><span class="dot${bad?'':' ok'}"></span>${esc(st.name)}</button>`}).join('')}
+function fieldHTML(f){const lab=`<span class="lb">${esc(f.l)}</span>${f.h?`<span class="hn">${esc(f.h)}</span>`:''}`;
+ if(f.t==='text')return `<label class="f" for="f-${f.id}">${lab}<input id="f-${f.id}" data-k="${f.id}" value="${esc(S[f.id])}"></label>`;
+ if(f.t!=='rows')return `<label class="f" for="f-${f.id}">${lab}<textarea id="f-${f.id}" data-k="${f.id}" rows="${f.t==='lines'?5:3}">${esc(S[f.id])}</textarea></label>`;
+ return `<div class="f">${lab}<div class="r hd" style="--n:${f.cols.length}">${f.cols.map(c=>`<span>${esc(c)}</span>`).join('')}<span></span></div>${S[f.id].map((row,ri)=>`<div class="r" style="--n:${f.cols.length}">${f.cols.map((c,ci)=>`<input id="f-${f.id}-${ri}-${ci}" aria-label="${esc(c)}" placeholder="${esc(c)}" data-k="${f.id}" data-r="${ri}" data-c="${ci}" value="${esc(row[ci])}">`).join('')}<button type="button" class="x" data-del="${f.id}" data-r="${ri}" aria-label="刪除這一行">×</button></div>`).join('')}<button type="button" class="add" data-add="${f.id}">＋ 加一行</button></div>`}
+function renderForm(){const st=STEPS[cur];
+ $('#form').innerHTML=`<h2 class="fh">${esc(st.name)}</h2><p class="crit">對應評審標準：${st.crit.map(esc).join('、')}</p>${st.fields.map(fieldHTML).join('')}<div class="tip"><p><b class="g">好例子</b>${esc(st.tip.good)}</p><p><b class="b">要避免</b>${esc(st.tip.bad)}</p></div><div class="nav2"><button type="button" class="btn ghost" id="prev"${cur===0?' disabled':''}>上一步</button><button type="button" class="btn" id="next">${cur===STEPS.length-1?'睇完整預覽':'下一步'}</button></div>`}
+function build(){
+ const B=[],H=(t,x)=>B.push({t,x}),T=(head,rows)=>B.push({t:'table',head,rows}),L=(t,items)=>B.push({t,items});
+ const miss=()=>B.push({t:'miss'});
+ const name=v('name')||'作品名稱';H('h1',name);
+ const pos=['users','problem','carrier','tech','value'].every(k=>v(k));
+ if(pos)H('lead',`「${name.replace(/^「|」.*$/g,'')}」是一個為${v('users')}而設的${v('carrier')}。${v('problem').replace(/[。.]$/,'')}；我們用${v('tech')}，${v('value').replace(/[。.]$/,'')}。`);
+ H('h2','作品基本資料');
+ T(['項目','內容'],[['作品名稱',v('name')],['參賽類別',v('cat')],['學校',v('school')],['團隊成員',v('team')],['指導老師',v('teacher')],['目標用戶',v('users')],['作品載體',v('carrier')],['核心技術',v('tech')]].filter(r=>r[1]));
+ const tbl=(k,head)=>{const rr=rowsAll(k);rr.length?T(head,rr):miss()};
+ const ol=(k,t='ol')=>{const a=lines(k);a.length?L(t,a.map(x=>({text:x}))):miss()};
+ const para=k=>v(k)?H('p',v(k)):miss();
+ H('h2','一、背景說明');if(v('problem'))H('p',v('problem'));
+ H('h3','1.1 社會需求');const facts=rowsAll('facts');facts.length?L('ul',facts.map(r=>({text:r[0]+(r[1]?'（來源：'+r[1]+'）':''),url:r[2]}))):miss();
+ H('h3','1.2 現有方案的不足');tbl('gaps',['現有方案','不足之處','我們的回應']);
+ H('h3','1.3 設計理念');para('idea');
+ H('h2','二、產品介紹');H('h3','2.1 核心功能');tbl('features',['功能','用戶看到或聽到什麼','背後的技術']);H('h3','2.2 使用場景');ol('scene');
+ H('h2','三、技術方案');H('h3','3.1 系統流程');ol('flow');H('h3','3.2 硬體設計');tbl('hw',['模組','型號','作用']);H('h3','3.3 目前進度');para('progress');
+ H('h2','四、創新性與原創性');H('h3','4.1 創新點');ol('innov');H('h3','4.2 原創聲明');para('orig');H('h3','4.3 開源元件與授權');tbl('oss',['元件','用途','授權']);
+ H('h2','五、可行性分析');H('h3','5.1 成本');para('cost');H('h3','5.2 風險與對策');tbl('risks',['風險','對策']);
+ H('h2','六、先進性');tbl('ai',['技術','在作品中的用途','先進之處']);
+ H('h2','七、擴展性');para('platform');tbl('exts',['擴展方向','新增硬體','帶來的新功能']);
+ H('h2','八、實施計劃與團隊分工');ol('phases');tbl('roles',['角色','成員','負責內容']);
+ H('h2','九、預期成效與測試方法');tbl('metrics',['指標','測試方法','結果或目標']);
+ H('h2','十、安全、私隱與倫理');ol('safety','ul');
+ H('h2','十一、評審標準對照表');
+ const first=s=>s.split(/[。；]/)[0];
+ T(['評審標準','本作品的回應','對應章節'],[
+  ['完整性',`${v('carrier')||'作品'}；${rowsAll('features').length} 項核心功能；使用場景 ${lines('scene').length} 步`,'二、三'],
+  ['創新性',lines('innov').slice(0,3).map(s=>s.split(/[：:]/)[0]).join('；'),'四'],
+  ['可行性',`引用 ${facts.length} 項數據說明需要；${rowsAll('risks').length} 個風險均有對策${v('progress')?'；原型已完成部分功能':''}`,'一、五、九、十'],
+  ['先進性',rowsAll('ai').map(r=>r[0]).join('、'),'三、六'],
+  ['擴展性',`${first(v('platform'))}；${rowsAll('exts').length} 個擴展方向`,'三、七']]);
+ const refs=facts.filter(r=>/^https:\/\//.test(String(r[2]).trim()));
+ if(refs.length){H('h2','參考資料');L('ol',refs.map(r=>({text:r[1]||r[2],url:r[2]})))}
+ return B}
+function toHTML(B,pv){const tw=s=>pv?`<div class="scroll">${s}</div>`:s;
+ return B.map(b=>{
+  if(b.t==='h1')return `<h1>${esc(b.x)}</h1>`;
+  if(b.t==='h2'||b.t==='h3')return `<${b.t}>${esc(b.x)}</${b.t}>`;
+  if(b.t==='lead')return `<p class="lead"><b>${esc(b.x)}</b></p>`;
+  if(b.t==='p')return `<p>${esc(b.x)}</p>`;
+  if(b.t==='miss')return `<p class="miss">（這一節還未填寫）</p>`;
+  if(b.t==='ul'||b.t==='ol')return `<${b.t}>${b.items.map(i=>{const u=String(i.url||'').trim();return `<li>${/^https:\/\//.test(u)?`<a href="${esc(u)}">${esc(i.text)}</a>`:esc(i.text)}</li>`}).join('')}</${b.t}>`;
+  if(b.t==='table')return tw(`<table><thead><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r=>`<tr>${b.head.map((_,i)=>`<td>${esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+  return ''}).join('\n')}
+function toMD(B){const cell=s=>String(s??'').replace(/\|/g,'／').replace(/\n/g,' ');
+ return B.map(b=>{
+  if(b.t==='h1')return '# '+b.x;if(b.t==='h2')return '## '+b.x;if(b.t==='h3')return '### '+b.x;
+  if(b.t==='lead')return '**'+b.x+'**';if(b.t==='p')return b.x;if(b.t==='miss')return '（這一節還未填寫）';
+  if(b.t==='ul')return b.items.map(i=>'- '+i.text+(i.url?' '+String(i.url).trim():'')).join('\n');
+  if(b.t==='ol')return b.items.map((i,n)=>(n+1)+'. '+i.text+(i.url?' '+String(i.url).trim():'')).join('\n');
+  if(b.t==='table')return '| '+b.head.map(cell).join(' | ')+' |\n| '+b.head.map(()=>'---').join(' | ')+' |\n'+b.rows.map(r=>'| '+b.head.map((_,i)=>cell(r[i])).join(' | ')+' |').join('\n');
+  return ''}).join('\n\n')}
+function promptText(){return `你是中學生科技比賽的項目說明書寫作顧問。請根據下面的「作品資料」，用繁體中文寫一份完整、專業的項目說明書，以 Markdown 輸出。
+
+評審標準：完整性、創新性、可行性、先進性、擴展性（作品不僅是軟件，需基於開源硬體生態，形成軟硬體融合系統）。
+
+寫作規則：
+1. 結論先行：第一段用兩三句講清楚做什麼、給誰、用什麼技術、有什麼價值；每一節的第一句講該節重點。
+2. 只用資料中提供的數字和事實，並註明來源；資料沒有的就寫「〔待補充：…〕」，絕不虛構數據、測試結果或獎項。
+3. 每個功能寫清「用戶看到或聽到什麼」和「背後的技術」。
+4. 每個風險都配對策；寫出安全、私隱與倫理措施。
+5. 用具體名詞和數字，避免「非常」「革命性」「世界首創」等空泛或誇大字眼；句子簡短，多用表格。
+6. 保留資料中的章節：作品基本資料、背景說明、產品介紹、技術方案、創新性與原創性、可行性、先進性、擴展性、實施計劃、預期成效與測試、安全私隱與倫理、評審標準對照表、參考資料。
+7. 最後另列「仍需學生補充或核實的地方」。
+
+作品資料：
+${toMD(build())}`}
+function renderPreview(){$('#paper').innerHTML=toHTML(build(),true)}
+function refresh(){const res=checks();renderScore(res);renderIssues(res);renderNav(res);renderPreview();save()}
+const later=()=>{clearTimeout(tm);tm=setTimeout(refresh,250)};
+const msg=t=>{$('#msg').textContent=t};
+function goStep(i){cur=Math.max(0,Math.min(STEPS.length-1,i));renderForm();refresh();const top=$('#steps').getBoundingClientRect().top;if(top<0)$('#steps').scrollIntoView({behavior:'smooth'});const b=$('#steps [aria-current]');if(b)b.scrollIntoView({block:'nearest',inline:'center'})}
+$('#form').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;if(el.dataset.r!=null)S[k][+el.dataset.r][+el.dataset.c]=el.value;else S[k]=el.value;later()});
+$('#form').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.add){const k=t.dataset.add;S[k].push(FIELDS[k].cols.map(()=>''));renderForm();refresh();const n=S[k].length-1;const el=document.getElementById(`f-${k}-${n}-0`);if(el)el.focus()}
+ else if(t.dataset.del){const k=t.dataset.del,r=+t.dataset.r;if(S[k].length>1)S[k].splice(r,1);else S[k]=[FIELDS[k].cols.map(()=>'')];renderForm();refresh()}
+ else if(t.id==='prev')goStep(cur-1);
+ else if(t.id==='next'){if(cur===STEPS.length-1)$('#preview').scrollIntoView({behavior:'smooth'});else goStep(cur+1)}});
+$('#steps').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)goStep(+t.dataset.i)});
+$('#issues').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)goStep(STEPS.findIndex(s=>s.id===t.dataset.go))});
+$('#clear').addEventListener('click',e=>{const b=e.currentTarget;if(!armed){armed=1;b.textContent='再按一次確認清空';setTimeout(()=>{armed=0;b.textContent='清空，開始寫我的作品'},3000);return}armed=0;b.textContent='清空，開始寫我的作品';S=blank();goStep(0);msg('已清空，由「基本資料」開始填。')});
+$('#example').addEventListener('click',()=>{S=norm(JSON.parse(JSON.stringify(EX)));goStep(0);msg('已載入示例。')});
+const legacyCopy=t=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
+async function copyText(md,html){try{if(html&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([md],{type:'text/plain'})})]);return true}await navigator.clipboard.writeText(md);return true}catch(e){try{await navigator.clipboard.writeText(md);return true}catch(e2){return legacyCopy(md)}}}
+$('#copy').addEventListener('click',async()=>{const B=build();const ok=await copyText(toMD(B),toHTML(B,false));msg(ok?'已複製。貼到 Word 或 Google 文件後，可另存為 PDF。':'瀏覽器不允許複製，請在下面預覽中全選後複製。')});
+$('#prompt').addEventListener('click',async()=>{const ok=await copyText(promptText());msg(ok?'已複製提示詞，貼到任何 AI 對話即可。':'瀏覽器不允許複製。')});
+const wordDoc=()=>{const B=build();return '﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(v('name')||'項目說明書')+'</title><style>body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;font-size:12pt;line-height:1.6}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}th{background:#e8f2fa}h1{font-size:20pt}h2{font-size:15pt;margin-top:18pt}h3{font-size:12.5pt}.miss{color:#c65a00}</style></head><body>'+toHTML(B,false)+'</body></html>'};
+const fname=()=>(v('name')||'項目說明書').replace(/[\\/:*?"<>|「」]/g,'').trim()||'項目說明書';
+async function dl(filename,text,type){if(!DL)return;try{await DL.save({filename,data:new Blob([text],{type})});msg('已下載 '+filename)}catch(e){msg('未能下載（'+(e&&e.code||'已取消')+'），可改用「複製全文」。')}}
+$('#dlDoc').addEventListener('click',()=>dl(fname()+'.doc',wordDoc(),'application/msword'));
+$('#dlMd').addEventListener('click',()=>dl(fname()+'.md',toMD(build()),'text/markdown'));
+$('#polish').addEventListener('click',async e=>{if(!SAMPLE)return;const b=e.currentTarget;b.disabled=true;const out=$('#aiOut');out.hidden=false;out.textContent='Claude 正在潤色，大約需要一分鐘…';$('#aiCopy').hidden=true;
+ try{const r=await SAMPLE(promptText(),{modelTier:'default',onText:({text})=>{out.textContent=text}});aiText=r.text;out.textContent=r.text;$('#aiCopy').hidden=false;msg('潤色完成。請核對所有數字和事實，並用自己的說話修改。')}
+ catch(err){if(err&&err.code==='not_granted'){b.hidden=true;out.hidden=true;msg('這個頁面未能使用 Claude，請改用「複製 AI 提示詞」。')}else{out.textContent=(err&&err.text)||'';msg(err&&err.code==='rate_limited'?'使用次數暫時已滿，請稍後再試。':'潤色失敗，請稍後再試。')}}
+ finally{b.disabled=false}});
+$('#aiCopy').addEventListener('click',async()=>{const ok=await copyText(aiText);msg(ok?'已複製潤色結果。':'瀏覽器不允許複製。')});
+function start(data){let d=data&&data.S?data:null;if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}}
+ if(d&&d.S){S=norm(d.S);cur=Math.max(0,Math.min(STEPS.length-1,+d.cur||0))}
+ renderForm();refresh();
+ window.claude?.hot?.snapshot?.(()=>({S,cur}));
+ if(!(window.claude&&window.claude.use)){DL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};$('#dlDoc').hidden=false;$('#dlMd').hidden=false;$('#print').hidden=false}
+ $('#print').addEventListener('click',()=>{try{window.print()}catch(e){msg('未能開啟列印，請改用「下載 Word 檔」。')}});
+ (async()=>{try{const u=window.claude&&window.claude.use;if(!u)return;const d2=await u('downloads');if(d2){DL=d2;$('#dlDoc').hidden=false;$('#dlMd').hidden=false}const s2=await u('sample');if(s2){SAMPLE=s2;$('#polish').hidden=false}}catch(e){}})()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
